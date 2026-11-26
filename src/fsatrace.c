@@ -84,17 +84,48 @@ dump(const char *path, char *p, size_t sz)
 static void
 uniq(char *d, size_t *tot, const char *s, const char *last, size_t lastsz)
 {
-	const char *end = strchr(s, '\n');
-	size_t	    sz = end - s;
-	if (!end) {
-		strcpy(d, s);
-		*tot += strlen(s);
-	} else if (sz != lastsz || strncmp(s, last, lastsz)) {
-		memcpy(d, s, sz + 1);
+	size_t	    dmax = LOGSZ;  /* bounds for destination buffer */
+	const char *last_line = last;
+	size_t	    last_len = lastsz;
+
+	*tot = 0;
+
+	while (*s) {
+		const char *end = strchr(s, '\n');
+		size_t	    sz;
+
+		if (!end) {
+			/* last line without newline */
+			sz = strlen(s);
+			if (*tot + sz >= dmax)
+				break;  /* prevent overflow */
+			memcpy(d + *tot, s, sz);
+			*tot += sz;
+			break;
+		}
+
+		sz = end - s;
+
+		/* skip duplicate lines */
+		if (sz == last_len && !strncmp(s, last_line, last_len)) {
+			s = end + 1;
+			continue;
+		}
+
+		/* check bounds before writing */
+		if (*tot + sz + 1 >= dmax)
+			break;
+
+		memcpy(d + *tot, s, sz + 1);
+		last_line = d + *tot;
+		last_len = sz;
 		*tot += sz + 1;
-		uniq(d + sz + 1, tot, end + 1, s, sz);
-	} else
-		uniq(d, tot, end + 1, last, lastsz);
+		s = end + 1;
+	}
+
+	/* null-terminate */
+	if (*tot < dmax)
+		d[*tot] = '\0';
 }
 
 static void
