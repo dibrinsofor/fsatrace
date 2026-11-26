@@ -77,8 +77,12 @@ run_preload(unsigned nargs, char *const args[], int *rc)
 #if defined __linux__
 	setenv("LD_PRELOAD", so, 1);
 #else
+	/* On macOS, use DYLD_INSERT_LIBRARIES only.
+	 * DYLD_FORCE_FLAT_NAMESPACE is not needed because fsatraceso.c
+	 * uses DYLD_INTERPOSE (__DATA,__interpose section) which works
+	 * with the default two-level namespace.
+	 */
 	setenv("DYLD_INSERT_LIBRARIES", so, 1);
-	setenv("DYLD_FORCE_FLAT_NAMESPACE", "1", 1);
 #endif
 
 	child = fork();
