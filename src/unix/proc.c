@@ -150,7 +150,7 @@ use_lldb_backend(unsigned nargs, char *const args[])
 			return sip_is_protected(exe);
 		return 0;
 	}
-	return 1;
+	return 0; /* default to preload (DYLD_INTERPOSE) */
 }
 #endif
 
@@ -181,7 +181,7 @@ procUsesShm(void)
 #if defined __APPLE__
 	const char *backend = getenv("FSAT_BACKEND");
 	if (!backend)
-		return !lldb_available();
+		return 1; /* default to preload, which uses shm */
 	if (!strcmp(backend, "lldb"))
 		return 0;
 	if (!strcmp(backend, "auto"))

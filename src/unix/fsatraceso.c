@@ -14,6 +14,7 @@
 #include <sys/mman.h>
 #include <limits.h>
 #include <stdbool.h>
+#include <stdarg.h>
 #include <errno.h>
 #include <assert.h>
 #include <unistd.h>
@@ -207,10 +208,17 @@ fsat_fopen(const char *p, const char *m)
 }
 
 int
-fsat_open(const char *p, int f, mode_t m)
+fsat_open(const char *p, int f, ...)
 {
 	int r;
+	mode_t m = 0;
 	DP;
+	if (f & O_CREAT) {
+		va_list ap;
+		va_start(ap, f);
+		m = (mode_t)va_arg(ap, int);  /* mode_t promoted to int */
+		va_end(ap);
+	}
 	r = open(p, f, m);  /* calls original */
 	if (r >= 0)
 		emit(f & wmode ? 'w' : 'r', p);
@@ -219,10 +227,17 @@ fsat_open(const char *p, int f, mode_t m)
 }
 
 int
-fsat_openat(int fd, const char *p, int f, mode_t m)
+fsat_openat(int fd, const char *p, int f, ...)
 {
 	int r;
+	mode_t m = 0;
 	DP;
+	if (f & O_CREAT) {
+		va_list ap;
+		va_start(ap, f);
+		m = (mode_t)va_arg(ap, int);  /* mode_t promoted to int */
+		va_end(ap);
+	}
 	r = openat(fd, p, f, m);  /* calls original */
 	if (r >= 0)
 		fdemit(f & wmode ? 'w' : 'r', r);

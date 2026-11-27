@@ -49,12 +49,12 @@ Options is a combination of the following characters:
 
 ## macOS usage
 
-On macOS, `fsatrace` defaults to an LLDB-based tracer backend, so it can run
-with SIP enabled.
+On macOS, `fsatrace` defaults to `DYLD_INSERT_LIBRARIES` with `DYLD_INTERPOSE`
+for fast library-level interposition.
 
 Backend selection is controlled by `FSAT_BACKEND`:
-- `lldb` (default): LLDB Python tracer, no preload interposition.
-- `preload`: force `DYLD_INSERT_LIBRARIES` interposition.
+- `preload` (default): `DYLD_INSERT_LIBRARIES` with `DYLD_INTERPOSE`.
+- `lldb`: LLDB Python tracer, slower but works with SIP-protected binaries.
 - `auto`: use SIP detection to choose LLDB for protected binaries, preload for
   non-protected binaries.
 
